@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Travel Booking',
       theme: ThemeData(useMaterial3: true),
-      home: DestinationsView()
+      home: const DestinationsView()
         
       
      
