@@ -6,7 +6,7 @@
       "request": "launch",
       "type": "dart",
       "args": [
-        "--dart-define=GEOAPIFY_API_KEY=46a3e69c38e04a0b96ad73f2b769e464"
+        "--dart-define=GEOAPIFY_API_KEY=25eb9d9d1f2e4096816817171e6a5d73"
       ]
     }
   ] 

@@ -10,7 +10,8 @@ class DestinationRemoteDataSource {
     required double longitude,
     required int radiusInMeters,
     int limit = 20,})async{
-      if(NetworkConfig.geoapifyApiKey.isEmpty){
+      final apiKey = NetworkConfig.geoapifyApiKey.trim();
+      if (apiKey.isEmpty || apiKey == 'YOUR_KEY') {
          throw Exception(
         'Geoapify API key is missing. '
         'Run the app with --dart-define=GEOAPIFY_API_KEY=YOUR_KEY',
@@ -23,7 +24,7 @@ class DestinationRemoteDataSource {
         'filter':
             'circle:$longitude,$latitude,$radiusInMeters',
         'limit': limit, 
-        'apiKey': NetworkConfig.geoapifyApiKey,
+        'apiKey': apiKey,
       },
     );
 

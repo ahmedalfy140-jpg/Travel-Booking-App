@@ -5,6 +5,7 @@ import 'package:travel_booking_app/features/destinations/domain/entities/destina
 import 'package:travel_booking_app/features/destinations/presentaion/manager/cubit/cubit/destinations_list_cubit.dart';
 import 'package:travel_booking_app/features/destinations/presentaion/views/widgets/destination_card.dart';
 import 'package:travel_booking_app/features/destinations/presentaion/views/home_view.dart';
+import 'package:travel_booking_app/features/hotels/presentation/views/bookings_view.dart';
 
 const _forestGreen = Color(0xFF426B50);
 const _pageBackground = Color(0xFFF7F7F2);
@@ -31,6 +32,12 @@ class _DestinationsShell extends StatefulWidget {
 class _DestinationsShellState extends State<_DestinationsShell> {
   int _selectedIndex = 0;
   final Set<String> _favoriteIds = {};
+  final _bookingsPageKey = GlobalKey<BookingsViewState>();
+
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+    if (index == 3) _bookingsPageKey.currentState?.reload();
+  }
 
   void _toggleFavorite(DestinationEntity destination) {
     setState(() {
@@ -54,7 +61,7 @@ class _DestinationsShellState extends State<_DestinationsShell> {
                 favoriteIds: _favoriteIds,
                 onFavoriteTap: _toggleFavorite,
                 onExploreTap: () => setState(() => _selectedIndex = 1),
-                onProfileTap: () => setState(() => _selectedIndex = 3),
+                onProfileTap: () => _selectTab(4),
               ),
               _DestinationCollectionPage(
                 title: 'Explore',
@@ -75,13 +82,16 @@ class _DestinationsShellState extends State<_DestinationsShell> {
                 onFavoriteTap: _toggleFavorite,
                 emptyMessage: 'Save a destination and it will show up here.',
               ),
+              BookingsView(
+                key: _bookingsPageKey,
+                onExploreTap: () => _selectTab(1),
+              ),
               const _ProfilePage(),
             ],
           ),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) =>
-                setState(() => _selectedIndex = index),
+            onDestinationSelected: _selectTab,
             backgroundColor: Colors.white,
             indicatorColor: const Color(0xFFE5EBDD),
             destinations: const [
@@ -99,6 +109,11 @@ class _DestinationsShellState extends State<_DestinationsShell> {
                 icon: Icon(Icons.favorite_border),
                 selectedIcon: Icon(Icons.favorite),
                 label: 'Favorites',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.luggage_outlined),
+                selectedIcon: Icon(Icons.luggage),
+                label: 'My trips',
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
