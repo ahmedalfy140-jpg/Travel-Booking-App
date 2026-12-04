@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travel_booking_app/core/di/injection_container.dart';
 import 'package:travel_booking_app/features/hotels/data/datasources/booking_local_data_source.dart';
 import 'package:travel_booking_app/features/hotels/domain/entities/booking.dart';
+import 'package:travel_booking_app/features/hotels/domain/repositories/hotel_repository.dart';
 
 class BookingsView extends StatefulWidget {
   const BookingsView({super.key, required this.onExploreTap});
@@ -13,6 +14,7 @@ class BookingsView extends StatefulWidget {
 }
 
 class BookingsViewState extends State<BookingsView> {
+
   List<BookingEntity> _bookings = const [];
   bool _hasError = false;
 
@@ -25,17 +27,84 @@ class BookingsViewState extends State<BookingsView> {
   void reload() {
     if (mounted) setState(_readBookings);
   }
+  Future<void> _confirmClearAll() async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Clear all trips?'),
+      content: const Text(
+        'Are you sure you want to delete all your bookings? '
+        'This action cannot be undone.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.redAccent,
+          ),
+          child: const Text('Delete All'),
+        ),
+      ],
+    ),
+  );
 
-  void _readBookings() {
-    try {
-      _bookings = sl<BookingLocalDataSource>().getBookings().toList()
-        ..sort((a, b) => a.checkIn.compareTo(b.checkIn));
-      _hasError = false;
-    } catch (_) {
-      _hasError = true;
-    }
+  if (confirmed == true && mounted) {
+    await _clearAllBookings();
   }
+}
 
+  // void _readBookings() {
+  //   try {
+  //     _bookings = sl<BookingLocalDataSource>().getBookings().toList()
+  //       ..sort((a, b) => a.checkIn.compareTo(b.checkIn));
+  //     _hasError = false;
+      
+   
+  //   } catch (_) {
+  //     _hasError = true;
+      
+  //   }
+  // }
+
+void _readBookings() {
+  try {
+    _bookings = sl<BookingLocalDataSource>()
+        .getBookings()
+        .toList()
+      ..sort((a, b) => a.checkIn.compareTo(b.checkIn));
+
+    _hasError = false;
+
+    debugPrint('BOOKINGS LOADED: ${_bookings.length}');
+  } catch (e, stackTrace) {
+    debugPrint('BOOKINGS ERROR: $e');
+    debugPrint('STACK TRACE: $stackTrace');
+
+    _hasError = true;
+  }
+ 
+}
+ Future<void> _deleteBooking(String bookingId) async {
+  try {
+    await sl<HotelRepository>().deleteBooking(bookingId);
+    reload();
+  } catch (e) {
+    debugPrint('DELETE BOOKING ERROR: $e');
+  }
+}
+
+Future<void> _clearAllBookings() async {
+  try {
+    await sl<HotelRepository>().clearBookings();
+    reload();
+  } catch (e) {
+    debugPrint('CLEAR BOOKINGS ERROR: $e');
+  }
+}
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -49,12 +118,12 @@ class BookingsViewState extends State<BookingsView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 24, 20, 16),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'My trips',
                   style: TextStyle(
                     fontSize: 30,
@@ -62,11 +131,21 @@ class BookingsViewState extends State<BookingsView> {
                     color: Color(0xFF20251F),
                   ),
                 ),
-                SizedBox(height: 6),
-                Text(
+                const SizedBox(height: 6),
+                const Text(
                   'Your hotel stays, all in one place.',
                   style: TextStyle(color: Color(0xFF777D77)),
                 ),
+                 if (_bookings.isNotEmpty)
+         IconButton(
+          onPressed: _confirmClearAll,
+          tooltip: 'Clear all trips',
+          icon: const Icon(
+            Icons.delete_sweep_outlined,
+            color: Colors.redAccent,
+            size: 28,
+          ),
+        ),
               ],
             ),
           ),
@@ -89,7 +168,7 @@ class BookingsViewState extends State<BookingsView> {
                   ..._bookings.map(
                     (booking) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _BookingCard(booking: booking, today: today),
+                      child: _BookingCard(booking: booking, today: today,onDelete:() => _deleteBooking(booking.id),),
                     ),
                   ),
                 ],
@@ -192,10 +271,11 @@ class _TripsSummary extends StatelessWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking, required this.today});
+  const _BookingCard({required this.booking, required this.today, required this.onDelete});
 
   final BookingEntity booking;
   final DateTime today;
+  final VoidCallback onDelete ;
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +327,14 @@ class _BookingCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _StatusBadge(isPast: isPast),
+              IconButton(
+  onPressed: onDelete,
+  icon: const Icon(
+    Icons.delete_outline,
+    color: Colors.redAccent,
+  ),
+  tooltip: 'Delete booking',
+),
             ],
           ),
           const SizedBox(height: 16),

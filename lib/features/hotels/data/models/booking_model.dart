@@ -25,7 +25,7 @@ class BookingModel extends BookingEntity {
 
   factory BookingModel.fromMap(Map<dynamic, dynamic> map) {
     return BookingModel(
-      id: map['id'] as String,
+      id: map['id'].toString(),
       hotelId: map['hotelId'] as String,
       hotelName: map['hotelName'] as String,
       checkIn: DateTime.parse(map['checkIn'] as String),

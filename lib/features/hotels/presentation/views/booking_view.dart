@@ -64,6 +64,7 @@ class _BookingViewState extends State<BookingView> {
 
     try {
       await sl<CreateBookingUseCase>()(booking);
+      debugPrint('BOOKING SAVED SUCCESSFULLY: ${booking.id}');
       if (!mounted) return;
       await showDialog<void>(
         context: context,

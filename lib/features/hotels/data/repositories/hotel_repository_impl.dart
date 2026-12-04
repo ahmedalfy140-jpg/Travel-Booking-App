@@ -33,4 +33,14 @@ class HotelRepositoryImpl implements HotelRepository {
   Future<BookingEntity> createBooking(BookingEntity booking) {
     return bookingLocalDataSource.saveBooking(BookingModel.fromEntity(booking));
   }
+
+ @override
+Future<void> deleteBooking(String bookingId) {
+  return bookingLocalDataSource.deleteBooking(bookingId);
+}
+
+@override
+Future<void> clearBookings() {
+  return bookingLocalDataSource.clearBookings();
+}
 }
