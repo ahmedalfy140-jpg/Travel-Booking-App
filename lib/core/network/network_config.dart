@@ -5,7 +5,7 @@ class NetworkConfig {
   static const String baseUrl = 'https://api.geoapify.com/v2/';
 
   static const String geoapifyApiKey =
-      String.fromEnvironment('GEOAPIFY_API_KEY');
+      '25eb9d9d1f2e4096816817171e6a5d73';
 
   static const Duration connectTimeout =
       Duration(seconds: 30);
@@ -21,3 +21,4 @@ class NetworkConfig {
     'Content-Type': 'application/json',
   };
 }
+

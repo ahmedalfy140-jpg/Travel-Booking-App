@@ -7,12 +7,12 @@ import 'package:travel_booking_app/features/onboarding/presentation/manager/onbo
 class OnboardingModel {
   final String title;
   final String description;
-  final IconData icon;
+  final String imageUrl;
 
   OnboardingModel({
     required this.title,
     required this.description,
-    required this.icon,
+    required this.imageUrl,
   });
 }
 
@@ -28,22 +28,20 @@ class _OnboardingViewState extends State<OnboardingView> {
   int _currentPage = 0;
 
   final List<OnboardingModel> _pages = [
-  
     OnboardingModel(
-      
       title: 'Discover New Destinations',
       description: 'Explore the most beautiful tourist areas and hidden gems around the world with ease.',
-      icon: Icons.explore_outlined,
+      imageUrl: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80',
     ),
     OnboardingModel(
       title: 'Book Your Trip Instantly',
       description: 'A fast and secure booking system ensuring you get the best prices for hotels and flights.',
-      icon: Icons.airplane_ticket_outlined,
+      imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
     ),
     OnboardingModel(
       title: 'Enjoy Your Adventure',
       description: 'Embark on the adventure of a lifetime with your family and friends and create unforgettable memories.',
-      icon: Icons.card_travel_outlined,
+      imageUrl: 'https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=800&q=80',
     ),
   ];
 
@@ -54,13 +52,16 @@ class _OnboardingViewState extends State<OnboardingView> {
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: () => _completeOnboarding(context),
-                child: const Text(
-                  'Skip',
-                  style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: TextButton(
+                  onPressed: () => _completeOnboarding(context),
+                  child: const Text(
+                    'Skip',
+                    style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                 ),
               ),
             ),
@@ -110,7 +111,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                     ),
                     child: Text(
                       _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ),
                 ],
@@ -148,16 +149,37 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40.0),
+      padding: const EdgeInsets.symmetric(horizontal: 30.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            model.icon,
-            size: 150,
-            color: AppColors.primary,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image.network(
+              model.imageUrl,
+              height: 280,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  height: 280,
+                  width: double.infinity,
+                  color: AppColors.grey.withValues(alpha: 0.2),
+                  child: const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) => Container(
+                height: 280,
+                width: double.infinity,
+                color: AppColors.grey.withValues(alpha: 0.2),
+                child: const Icon(Icons.broken_image, size: 80, color: AppColors.grey),
+              ),
+            ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 35),
           Text(
             model.title,
             textAlign: TextAlign.center,
@@ -167,13 +189,14 @@ class _OnboardingPage extends StatelessWidget {
               color: AppColors.black,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 15),
           Text(
             model.description,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               color: AppColors.grey,
+              height: 1.4,
             ),
           ),
         ],
