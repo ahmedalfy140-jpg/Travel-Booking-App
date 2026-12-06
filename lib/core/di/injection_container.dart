@@ -17,6 +17,10 @@ import 'package:travel_booking_app/features/hotels/domain/repositories/hotel_rep
 import 'package:travel_booking_app/features/hotels/domain/usecases/create_booking_usecase.dart';
 import 'package:travel_booking_app/features/hotels/domain/usecases/get_hotels_usecase.dart';
 import 'package:travel_booking_app/features/hotels/presentation/manager/hotels_cubit.dart';
+import 'package:travel_booking_app/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:travel_booking_app/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:travel_booking_app/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:travel_booking_app/features/onboarding/presentation/manager/onboarding_cubit.dart';
 
 import '../network/api/api_consumer.dart';
 import '../network/api/dio_consumer.dart';
@@ -31,6 +35,9 @@ Future<void> initDependencies() async {
   await Hive.initFlutter();
   final bookingsBox = await Hive.openBox<Map>('hotel_bookings');
   sl.registerSingleton<Box<Map>>(bookingsBox);
+
+  final onboardingBox = await Hive.openBox<bool>('onboarding');
+  sl.registerSingleton<Box<bool>>(onboardingBox);
 
   // Dio configuration
   sl.registerLazySingleton<Dio>(() {
@@ -116,4 +123,16 @@ Future<void> initDependencies() async {
   sl.registerFactory<HotelsCubit>(
     () => HotelsCubit(getHotelsUseCase: sl<GetHotelsUseCase>()),
   );
+
+  // Onboarding Feature
+  sl.registerLazySingleton<OnboardingLocalDataSource>(
+    () => OnboardingLocalDataSourceImpl(onboardingBox: sl<Box<bool>>()),
+  );
+  sl.registerLazySingleton<OnboardingRepository>(
+    () => OnboardingRepositoryImpl(localDataSource: sl<OnboardingLocalDataSource>()),
+  );
+  sl.registerLazySingleton<OnboardingCubit>(
+    () => OnboardingCubit(repository: sl<OnboardingRepository>()),
+  );
 }
+

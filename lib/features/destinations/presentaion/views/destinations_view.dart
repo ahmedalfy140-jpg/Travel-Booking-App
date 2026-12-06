@@ -223,6 +223,7 @@ class _DestinationCollectionPageState
                         destination: destination,
                         isFavorite: widget.favoriteIds.contains(destination.id),
                         onFavoriteTap: () => widget.onFavoriteTap(destination),
+                        heroTag: '${widget.title}_${destination.id}',
                       );
                     },
                   ),

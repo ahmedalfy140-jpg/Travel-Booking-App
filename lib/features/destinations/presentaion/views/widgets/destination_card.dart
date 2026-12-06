@@ -9,6 +9,7 @@ class DestinationCard extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback? onFavoriteTap;
   final double height;
+  final Object? heroTag;
 
   const DestinationCard({
     super.key,
@@ -16,17 +17,21 @@ class DestinationCard extends StatelessWidget {
     this.isFavorite = false,
     this.onFavoriteTap,
     this.height = 230,
+    this.heroTag,
   });
 
   @override
   Widget build(BuildContext context) {
+    final effectiveHeroTag = heroTag ?? destination.id;
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                DestinationDetailsView(destinationEntity: destination),
+            builder: (_) => DestinationDetailsView(
+              destinationEntity: destination,
+              heroTag: effectiveHeroTag,
+            ),
           ),
         );
       },
@@ -38,7 +43,7 @@ class DestinationCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               Hero(
-                tag: destination.id,
+                tag: effectiveHeroTag,
                 child: CachedNetworkImage(
                   imageUrl: destination.imageUrl,
                   fit: BoxFit.cover,

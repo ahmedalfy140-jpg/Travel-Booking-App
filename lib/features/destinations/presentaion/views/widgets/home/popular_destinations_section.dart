@@ -56,6 +56,7 @@ class _PopularDestinationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final heroTag = 'popular_${destination.id}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
@@ -65,26 +66,31 @@ class _PopularDestinationTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) =>
-                  DestinationDetailsView(destinationEntity: destination),
+              builder: (_) => DestinationDetailsView(
+                destinationEntity: destination,
+                heroTag: heroTag,
+              ),
             ),
           ),
           child: Padding(
             padding: const EdgeInsets.all(10),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: CachedNetworkImage(
-                    imageUrl: destination.imageUrl,
-                    width: 76,
-                    height: 76,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, _, _) => Container(
+                Hero(
+                  tag: heroTag,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: CachedNetworkImage(
+                      imageUrl: destination.imageUrl,
                       width: 76,
                       height: 76,
-                      color: const Color(0xFFE5EBDD),
-                      child: const Icon(Icons.image_not_supported_outlined),
+                      fit: BoxFit.cover,
+                      errorWidget: (_, _, _) => Container(
+                        width: 76,
+                        height: 76,
+                        color: const Color(0xFFE5EBDD),
+                        child: const Icon(Icons.image_not_supported_outlined),
+                      ),
                     ),
                   ),
                 ),

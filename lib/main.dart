@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travel_booking_app/core/di/injection_container.dart';
-import 'package:travel_booking_app/features/destinations/presentaion/views/destinations_view.dart';
+import 'package:travel_booking_app/core/routes/app_router.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,16 +15,12 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Travel Booking',
       theme: ThemeData(useMaterial3: true),
-      home: const DestinationsView()
-        
-      
-     
-      
-      
+      routerConfig: AppRouter.router,
     );
   }
 }
+

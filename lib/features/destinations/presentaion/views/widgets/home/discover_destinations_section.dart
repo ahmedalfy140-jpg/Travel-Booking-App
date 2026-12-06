@@ -47,6 +47,7 @@ class DiscoverDestinationsSection extends StatelessWidget {
               height: 235,
               isFavorite: favoriteIds.contains(destination.id),
               onFavoriteTap: () => onFavoriteTap(destination),
+              heroTag: 'discover_${destination.id}',
             ),
           );
         },

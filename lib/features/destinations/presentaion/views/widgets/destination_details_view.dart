@@ -7,15 +7,22 @@ import 'package:travel_booking_app/features/destinations/presentaion/views/widge
 import 'package:travel_booking_app/features/hotels/presentation/views/hotels_view.dart';
 
 class DestinationDetailsView extends StatelessWidget {
-  const DestinationDetailsView({super.key, required this.destinationEntity});
+  const DestinationDetailsView({
+    super.key,
+    required this.destinationEntity,
+    this.heroTag,
+  });
+
   final DestinationEntity destinationEntity;
+  final Object? heroTag;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
           sl<DestinationCubit>()..getAttractions(destinationEntity),
       child: Scaffold(
-        backgroundColor: Color(0xFFF8F6F0),
+        backgroundColor: const Color(0xFFF8F6F0),
         body: SafeArea(
           child: CustomScrollView(
             slivers: [
@@ -26,7 +33,7 @@ class DestinationDetailsView extends StatelessWidget {
                     Stack(
                       children: [
                         Hero(
-                          tag: destinationEntity.id,
+                          tag: heroTag ?? destinationEntity.id,
                           child: Image.network(
                             destinationEntity.imageUrl,
                             height: 350,
